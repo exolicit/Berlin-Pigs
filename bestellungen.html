@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bestellmanagement – Berlin Wimmelbild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header scrolled">
+    <nav class="nav container">
+      <a href="index.html" class="nav__logo">Berlin Wimmelbild</a>
+      <span class="oms-header-badge">Bestellmanagement</span>
+    </nav>
+  </header>
+
+  <!-- Main App -->
+  <main class="oms" style="padding-top: 88px;">
+    <div class="container">
+
+      <!-- Sidebar Navigation -->
+      <div class="oms-layout">
+        <aside class="oms-sidebar">
+          <nav class="oms-nav">
+            <a href="#" class="oms-nav__link oms-nav__link--active" data-view="dashboard">
+              <span class="oms-nav__icon">&#9632;</span> Dashboard
+            </a>
+            <a href="#" class="oms-nav__link" data-view="bestellungen">
+              <span class="oms-nav__icon">&#128230;</span> Bestellungen
+            </a>
+            <a href="#" class="oms-nav__link" data-view="tickets">
+              <span class="oms-nav__icon">&#127915;</span> Tickets
+            </a>
+            <a href="#" class="oms-nav__link" data-view="versand">
+              <span class="oms-nav__icon">&#128666;</span> Versand
+            </a>
+            <a href="#" class="oms-nav__link" data-view="kommunikation">
+              <span class="oms-nav__icon">&#9993;</span> Kommunikation
+            </a>
+          </nav>
+          <div class="oms-sidebar__footer">
+            <button class="oms-btn--ghost" id="btn-reset-demo">Demo zurücksetzen</button>
+          </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="oms-content">
+
+          <!-- ==================== DASHBOARD ==================== -->
+          <div id="view-dashboard" class="oms-view oms-view--active">
+            <h1 class="oms-page-title">Dashboard</h1>
+
+            <!-- KPI Cards -->
+            <div class="oms-kpi-grid">
+              <div class="oms-kpi-card">
+                <span class="oms-kpi-card__label">Offene Bestellungen</span>
+                <span class="oms-kpi-card__value" id="kpi-open-orders">0</span>
+              </div>
+              <div class="oms-kpi-card">
+                <span class="oms-kpi-card__label">Umsatz (aktiv)</span>
+                <span class="oms-kpi-card__value" id="kpi-revenue">0,00 &euro;</span>
+              </div>
+              <div class="oms-kpi-card">
+                <span class="oms-kpi-card__label">Offene Tickets</span>
+                <span class="oms-kpi-card__value" id="kpi-open-tickets">0</span>
+              </div>
+              <div class="oms-kpi-card">
+                <span class="oms-kpi-card__label">Reklamationsquote</span>
+                <span class="oms-kpi-card__value" id="kpi-rekla-quote">0%</span>
+              </div>
+            </div>
+
+            <!-- Panels -->
+            <div class="oms-panels">
+              <div class="oms-panel">
+                <h3 class="oms-panel__title">Bestellstatus</h3>
+                <div id="status-breakdown"></div>
+              </div>
+              <div class="oms-panel">
+                <h3 class="oms-panel__title">Offene Tickets nach Priorität</h3>
+                <div id="ticket-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="oms-panels">
+              <div class="oms-panel">
+                <h3 class="oms-panel__title">Letzte Bestellungen</h3>
+                <div id="recent-orders"></div>
+              </div>
+              <div class="oms-panel">
+                <h3 class="oms-panel__title">Letzte Tickets</h3>
+                <div id="recent-tickets"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== BESTELLUNGEN ==================== -->
+          <div id="view-bestellungen" class="oms-view">
+            <div class="oms-page-header">
+              <h1 class="oms-page-title">Bestellungen</h1>
+              <button class="btn btn--primary" id="btn-new-order">+ Neue Bestellung</button>
+            </div>
+
+            <div class="oms-filter-bar" id="order-filters"></div>
+
+            <div class="oms-table-wrap">
+              <table class="oms-table">
+                <thead>
+                  <tr>
+                    <th>Bestell-Nr.</th>
+                    <th>Kunde</th>
+                    <th>Produkt</th>
+                    <th>Gesamt</th>
+                    <th>Status</th>
+                    <th>Datum</th>
+                    <th>Aktion</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ==================== TICKETS ==================== -->
+          <div id="view-tickets" class="oms-view">
+            <div class="oms-page-header">
+              <h1 class="oms-page-title">Tickets</h1>
+              <button class="btn btn--primary" id="btn-new-ticket">+ Neues Ticket</button>
+            </div>
+
+            <div class="oms-filter-bar" id="ticket-filters"></div>
+
+            <div class="oms-table-wrap">
+              <table class="oms-table">
+                <thead>
+                  <tr>
+                    <th>Ticket-Nr.</th>
+                    <th>Bestellung</th>
+                    <th>Kunde</th>
+                    <th>Kategorie</th>
+                    <th>Priorität</th>
+                    <th>Status</th>
+                    <th>Datum</th>
+                  </tr>
+                </thead>
+                <tbody id="tickets-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ==================== VERSAND ==================== -->
+          <div id="view-versand" class="oms-view">
+            <h1 class="oms-page-title">Versandübersicht</h1>
+
+            <div class="oms-table-wrap">
+              <table class="oms-table">
+                <thead>
+                  <tr>
+                    <th>Bestell-Nr.</th>
+                    <th>Kunde</th>
+                    <th>Carrier</th>
+                    <th>Tracking-Nr.</th>
+                    <th>Versandt am</th>
+                    <th>Geplante Lieferung</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="shipping-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ==================== KOMMUNIKATION ==================== -->
+          <div id="view-kommunikation" class="oms-view">
+            <h1 class="oms-page-title">Kundenkommunikation</h1>
+
+            <div class="oms-comm-controls">
+              <div class="oms-form-group">
+                <label for="comm-template">E-Mail-Vorlage</label>
+                <select id="comm-template" class="oms-input">
+                  <option value="">— Vorlage wählen —</option>
+                  <option value="bestellbestaetigung">Bestellbestätigung</option>
+                  <option value="versandbestaetigung">Versandbestätigung</option>
+                  <option value="lieferverzoegerung">Lieferverzögerung</option>
+                  <option value="bewertungsanfrage">Bewertungsanfrage</option>
+                  <option value="reklamation">Reklamation – Eingangsbestätigung</option>
+                </select>
+              </div>
+              <div class="oms-form-group">
+                <label for="comm-order">Bestellung</label>
+                <select id="comm-order" class="oms-input">
+                  <option value="">— Bestellung wählen —</option>
+                </select>
+              </div>
+              <button class="btn btn--primary" id="btn-copy-email">Kopieren</button>
+            </div>
+
+            <div class="oms-panel" id="comm-preview">
+              <p class="oms-empty">Bitte Vorlage und Bestellung wählen.</p>
+            </div>
+          </div>
+
+        </div><!-- /.oms-content -->
+      </div><!-- /.oms-layout -->
+    </div><!-- /.container -->
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- New Order Modal -->
+  <div class="oms-modal" id="modal-new-order">
+    <div class="oms-modal__dialog">
+      <div class="oms-modal__header">
+        <h2>Neue Bestellung</h2>
+        <button class="oms-modal__close" id="close-new-order">&times;</button>
+      </div>
+      <form id="new-order-form">
+        <div class="oms-modal__body">
+          <div class="oms-form-group">
+            <label for="order-name">Kundenname *</label>
+            <input type="text" id="order-name" class="oms-input" required>
+          </div>
+          <div class="oms-form-group">
+            <label for="order-email">E-Mail *</label>
+            <input type="email" id="order-email" class="oms-input" required>
+          </div>
+          <div class="oms-form-group">
+            <label for="order-address">Adresse *</label>
+            <input type="text" id="order-address" class="oms-input" required>
+          </div>
+          <div class="oms-form-row">
+            <div class="oms-form-group">
+              <label for="order-product">Produkt</label>
+              <select id="order-product" class="oms-input">
+                <option value="0">Berlin Wimmelbild Poster – 29,00 €</option>
+                <option value="1">Berlin Wimmelbild Poster + Rahmen – 59,00 €</option>
+              </select>
+            </div>
+            <div class="oms-form-group" style="max-width: 100px;">
+              <label for="order-qty">Menge</label>
+              <input type="number" id="order-qty" class="oms-input" value="1" min="1" max="99">
+            </div>
+          </div>
+          <div class="oms-order-total">
+            Gesamt: <strong id="order-total-display">29,00 €</strong>
+          </div>
+        </div>
+        <div class="oms-modal__footer">
+          <button type="submit" class="btn btn--primary">Bestellung erstellen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Ticket Modal -->
+  <div class="oms-modal" id="modal-new-ticket">
+    <div class="oms-modal__dialog">
+      <div class="oms-modal__header">
+        <h2>Neues Ticket</h2>
+        <button class="oms-modal__close" id="close-new-ticket">&times;</button>
+      </div>
+      <form id="new-ticket-form">
+        <div class="oms-modal__body">
+          <div class="oms-form-group">
+            <label for="ticket-order-id">Zugehörige Bestellung</label>
+            <select id="ticket-order-id" class="oms-input">
+              <option value="">— Keine Bestellung —</option>
+            </select>
+          </div>
+          <div class="oms-form-group">
+            <label for="ticket-name">Kundenname *</label>
+            <input type="text" id="ticket-name" class="oms-input" required>
+          </div>
+          <div class="oms-form-group">
+            <label for="ticket-email">E-Mail *</label>
+            <input type="email" id="ticket-email" class="oms-input" required>
+          </div>
+          <div class="oms-form-group">
+            <label for="ticket-category">Kategorie *</label>
+            <select id="ticket-category" class="oms-input" required>
+              <option value="REKLAMATION">Reklamation</option>
+              <option value="FRAGE">Frage</option>
+              <option value="FEEDBACK">Feedback</option>
+              <option value="RETOURE">Retoure</option>
+              <option value="SONSTIGES">Sonstiges</option>
+            </select>
+          </div>
+          <div class="oms-form-group">
+            <label for="ticket-description">Beschreibung *</label>
+            <textarea id="ticket-description" class="oms-input" rows="4" required></textarea>
+          </div>
+        </div>
+        <div class="oms-modal__footer">
+          <button type="submit" class="btn btn--primary">Ticket erstellen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="oms-toast" id="oms-toast"></div>
+
+  <script src="js/orders.js"></script>
+</body>
+</html>
