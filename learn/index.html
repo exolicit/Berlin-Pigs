@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Swipeable info cards on coding effectively with Claude — agents, skills, CLAUDE.md, and the API." />
+
+  <!-- iOS web app -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Claude Cards" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <title>Claude Cards — Learn AI Coding</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar__title" id="topbarTitle">For You</div>
+      <button class="topbar__btn" id="resetBtn" aria-label="Reset sorting">↺</button>
+    </header>
+
+    <!-- Views -->
+    <main class="views">
+      <!-- Feed: full-screen swipeable card stack -->
+      <section class="view view--feed" id="feedView" data-view="feed">
+        <div class="cardstack" id="cardStack" aria-live="polite"></div>
+        <div class="hints" id="hints">
+          <div class="hint hint--up">↑ next</div>
+          <div class="hint hint--down">↓ back</div>
+          <div class="hint hint--right">→ save</div>
+          <div class="hint hint--left">← archive</div>
+        </div>
+        <div class="empty" id="feedEmpty" hidden>
+          <div class="empty__emoji">✓</div>
+          <h2>You're all caught up</h2>
+          <p>Browse your saved cards or hit ↺ to start over.</p>
+        </div>
+      </section>
+
+      <!-- Saved: scrollable list -->
+      <section class="view view--list" id="savedView" data-view="saved" hidden>
+        <div class="list" id="savedList"></div>
+        <div class="empty" id="savedEmpty">
+          <div class="empty__emoji">★</div>
+          <h2>Nothing saved yet</h2>
+          <p>Swipe right on cards in the feed to save them here.</p>
+        </div>
+      </section>
+
+      <!-- Archived: scrollable list -->
+      <section class="view view--list" id="archivedView" data-view="archived" hidden>
+        <div class="list" id="archivedList"></div>
+        <div class="empty" id="archivedEmpty">
+          <div class="empty__emoji">⌫</div>
+          <h2>Nothing archived</h2>
+          <p>Swipe left on cards you want to skip later.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom tab bar -->
+    <nav class="tabbar" role="tablist">
+      <button class="tabbar__btn is-active" data-tab="feed" role="tab" aria-selected="true">
+        <span class="tabbar__icon">▶</span>
+        <span class="tabbar__label">Feed</span>
+      </button>
+      <button class="tabbar__btn" data-tab="saved" role="tab" aria-selected="false">
+        <span class="tabbar__icon">★</span>
+        <span class="tabbar__label">Saved</span>
+        <span class="tabbar__badge" id="savedBadge" hidden>0</span>
+      </button>
+      <button class="tabbar__btn" data-tab="archived" role="tab" aria-selected="false">
+        <span class="tabbar__icon">⌫</span>
+        <span class="tabbar__label">Archived</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

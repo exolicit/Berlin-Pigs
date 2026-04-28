@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "topics": {
+    "agents": { "label": "Agents", "gradient": ["#6366f1", "#8b5cf6"] },
+    "skills": { "label": "Skills", "gradient": ["#f97316", "#ef4444"] },
+    "memory": { "label": "CLAUDE.md", "gradient": ["#10b981", "#059669"] },
+    "api":    { "label": "API & SDK", "gradient": ["#0ea5e9", "#6366f1"] }
+  },
+  "cards": [
+    {
+      "id": "agents-01",
+      "topic": "agents",
+      "title": "Subagents are separate brains",
+      "hook": "A subagent runs in its own context window, with its own tools and system prompt — and only its final summary returns to you.",
+      "caption": "Use subagents to keep your main context clean. Heavy log dumps, codebase greps, and multi-file research all dump tons of tokens you don't actually need to keep around. Delegate the search, get back a 200-word report, move on. The trade-off: the subagent doesn't see your conversation history, so the prompt has to be self-contained.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/sub-agents"
+    },
+    {
+      "id": "agents-02",
+      "topic": "agents",
+      "title": "When to delegate",
+      "hook": "If the work would take more than ~3 tool calls or pollute your context with raw output, spin up a subagent.",
+      "caption": "Good fits: codebase-wide searches, dependency audits, log triage, parallel independent lookups. Bad fits: single-file edits, anything where you need to see the intermediate state, decisions that require ongoing back-and-forth with the user. Delegating understanding is the cardinal sin — never write 'based on your findings, fix the bug.'",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/sub-agents"
+    },
+    {
+      "id": "agents-03",
+      "topic": "agents",
+      "title": "Run agents in parallel",
+      "hook": "Multiple Agent tool calls in a single message run concurrently. One message, many brains.",
+      "caption": "When tasks are independent — say, audit security in /api and check test coverage in /lib — fire them off in parallel. Sequential agents waste wall-clock time. The pattern: emit two Agent tool_use blocks in the same assistant turn. Don't poll for results; the harness collects them and returns when all finish.",
+      "code": "// Single message, two parallel agents\nAgent({ description: 'Security audit', prompt: '...' })\nAgent({ description: 'Test coverage', prompt: '...' })",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/sub-agents"
+    },
+    {
+      "id": "agents-04",
+      "topic": "agents",
+      "title": "Use Explore for read-only search",
+      "hook": "The Explore subagent is a fast, read-only research bot. No edits, no writes — just locate and summarize.",
+      "caption": "Reach for Explore when you'd otherwise grep five times: 'where is X defined', 'which files import Y', 'find all callers of Z'. Specify breadth — 'quick' for one lookup, 'very thorough' for cross-cutting searches. Don't use it for code review or design audits; it reads excerpts, not whole files, and will miss things outside its read window.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/sub-agents"
+    },
+    {
+      "id": "agents-05",
+      "topic": "agents",
+      "title": "Brief like a colleague",
+      "hook": "Terse command-style prompts produce shallow, generic work. Treat the agent like someone who just walked in.",
+      "caption": "The agent has zero context — not your conversation, not what you've tried, not why this matters. Tell it the goal, what you've ruled out, the surrounding problem, and the form the answer should take ('report in under 200 words'). For lookups, hand over the exact command. For investigations, hand over the question — prescribed steps become dead weight when the premise is wrong.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/sub-agents"
+    },
+    {
+      "id": "agents-06",
+      "topic": "agents",
+      "title": "Trust but verify",
+      "hook": "An agent's summary describes what it intended to do, not necessarily what it did.",
+      "caption": "When a subagent reports 'fixed the bug and added tests', check the diff before believing it. Agents hallucinate completion. They also sometimes silently skip steps that hit obstacles. Read the actual files it touched. This is doubly true for Write/Edit subagents — the cost of a confident-but-wrong summary is wasted hours of debugging downstream.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/sub-agents"
+    },
+
+    {
+      "id": "skills-01",
+      "topic": "skills",
+      "title": "Skills are bundled expertise",
+      "hook": "A Skill is a folder of instructions, scripts, and reference files Claude can load on demand.",
+      "caption": "Think of a Skill as a mini-playbook for one job: 'review a PR', 'migrate Claude API code to 4.7', 'run a security review'. It contains a SKILL.md (the instructions) plus any helper scripts, templates, or reference docs. Claude only loads it when the task matches — keeping your base context lean.",
+      "source": "https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills"
+    },
+    {
+      "id": "skills-02",
+      "topic": "skills",
+      "title": "SKILL.md anatomy",
+      "hook": "Frontmatter + markdown. The frontmatter tells Claude when to trigger; the markdown tells Claude what to do.",
+      "caption": "The 'description' field is the most important line in the whole file — it's what Claude sees when deciding whether to invoke. Make it specific: name the trigger conditions, file types, and user phrases. A vague description means the skill never fires when it should.",
+      "code": "---\nname: pr-review\ndescription: Review a pull request. Trigger when user says 'review this PR' or pastes a PR URL.\n---\n\n# PR Review\nSteps:\n1. Fetch the diff...",
+      "source": "https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills"
+    },
+    {
+      "id": "skills-03",
+      "topic": "skills",
+      "title": "Skills vs raw prompts",
+      "hook": "Use a Skill when the same instructions help across many sessions. Use a prompt when it's one-off.",
+      "caption": "Skills shine for repeatable workflows: code review checklists, deployment procedures, domain-specific style guides. They're versioned in the repo, shared across the team, and auto-load on the right trigger. A one-shot 'help me debug this' is just a prompt — making it a Skill is overkill and clutters the registry.",
+      "source": "https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills"
+    },
+    {
+      "id": "skills-04",
+      "topic": "skills",
+      "title": "Triggers > content",
+      "hook": "A perfect skill that never triggers is useless. Spend 80% of your time on the trigger description.",
+      "caption": "Test your trigger by asking yourself: 'what would the user type that should fire this?' Then write the description so those phrases are unambiguous matches. Include negative examples ('SKIP when X') if Claude keeps invoking it incorrectly. Triggers are pattern-matched semantically, not regex — but the more concrete signals you give, the more reliable they are.",
+      "source": "https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills"
+    },
+    {
+      "id": "skills-05",
+      "topic": "skills",
+      "title": "Plugins host skills",
+      "hook": "A Claude Code plugin can ship multiple skills together — versioned, distributable, installable in one command.",
+      "caption": "If you're building an internal toolchain (say, your company's deploy + review + on-call workflows), bundle them as a plugin. Users install once, and every skill, hook, and slash command inside is available. Plugin-namespaced skills use the form `plugin:skill` when invoked explicitly.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/plugins"
+    },
+    {
+      "id": "skills-06",
+      "topic": "skills",
+      "title": "Your first Skill in 5 min",
+      "hook": "Make a folder, drop a SKILL.md, write 10 lines of frontmatter + steps. Done.",
+      "caption": "Start absurdly small: a Skill that runs 'pnpm test && pnpm lint' and reports failures. The point isn't sophistication — it's getting the trigger reliable and the workflow muscle-memory'd. Iterate from there. Most production Skills started as 20-line files that someone refined over a month of real use.",
+      "code": "mkdir -p ~/.claude/skills/test-and-lint\ncat > ~/.claude/skills/test-and-lint/SKILL.md <<EOF\n---\nname: test-and-lint\ndescription: Run tests and linter, report failures. Trigger on 'check the build' or 'is it green'.\n---\nRun: pnpm test && pnpm lint\nEOF",
+      "source": "https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills"
+    },
+
+    {
+      "id": "memory-01",
+      "topic": "memory",
+      "title": "CLAUDE.md is project memory",
+      "hook": "Every Claude Code session reads CLAUDE.md at startup. It's where you put instructions that should ALWAYS apply.",
+      "caption": "Tech stack, repo layout, commit style, testing commands, deployment notes — anything you'd otherwise repeat in every prompt. Claude treats it as authoritative project context. Keep it under ~500 lines; past that, attention dilutes and Claude starts skimming.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "memory-02",
+      "topic": "memory",
+      "title": "Project vs user memory",
+      "hook": "Project CLAUDE.md = repo-specific. User ~/.claude/CLAUDE.md = your personal preferences across all projects.",
+      "caption": "Project memory belongs in git — your teammates need it too. User memory is personal: 'always use pnpm', 'I prefer TypeScript strict mode', 'commit messages in imperative mood'. Don't cross the streams — putting personal taste in project memory pollutes the team's signal.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "memory-03",
+      "topic": "memory",
+      "title": "@imports compose memory",
+      "hook": "CLAUDE.md can pull in other files via @path/to/file.md — letting you split rules into focused modules.",
+      "caption": "Big monorepos benefit hugely. One CLAUDE.md per package, plus a root CLAUDE.md that imports relevant pieces based on what's being worked on. Avoid circular imports and don't go more than 2 levels deep — Claude resolves them eagerly and your context budget will thank you.",
+      "code": "# CLAUDE.md\n\nSee @docs/architecture.md for system design.\nSee @CONTRIBUTING.md for commit conventions.\nSee @packages/api/CLAUDE.md for API-specific rules.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "memory-04",
+      "topic": "memory",
+      "title": "/init writes a starter CLAUDE.md",
+      "hook": "Drop into a fresh repo, run /init, and Claude analyzes the codebase to draft a CLAUDE.md for you.",
+      "caption": "It's a starting point, not a finished doc. Expect to edit it heavily — Claude can detect tech stack and structure but not your team's unwritten rules ('we never use any', 'always run prettier before commit'). Treat the output as a 70%-correct skeleton you complete by hand.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "memory-05",
+      "topic": "memory",
+      "title": "Keep CLAUDE.md tight",
+      "hook": "Every line costs tokens AND attention. If a rule isn't actively breaking things when missing, cut it.",
+      "caption": "Common bloat: exhaustive tech stack lists, generic style advice ('write clean code'), historical context that no longer applies. Good lines: project-specific gotchas, non-obvious commands, hard rules with consequences. Audit every quarter — codebases evolve, memory should too.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "memory-06",
+      "topic": "memory",
+      "title": "Precedence: instructions win",
+      "hook": "When CLAUDE.md and a system prompt conflict, the more specific/recent instruction takes priority.",
+      "caption": "Practical rule: CLAUDE.md is the floor, current-turn user instructions are the ceiling. If the user says 'just this once, skip tests', Claude should — even though CLAUDE.md says 'always run tests'. Don't try to make CLAUDE.md a hard contract; it's strong guidance, not a kernel.",
+      "source": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+
+    {
+      "id": "api-01",
+      "topic": "api",
+      "title": "Claude 4.x model lineup",
+      "hook": "Opus 4.7 (smartest), Sonnet 4.6 (balanced default), Haiku 4.5 (fastest, cheapest). Pick by task difficulty.",
+      "caption": "Default to Sonnet 4.6 — it handles 90% of agentic coding well at a fraction of Opus cost. Reach for Opus 4.7 on architecture decisions, gnarly debugging, or anything where wrongness is expensive. Use Haiku 4.5 for high-volume classification, simple extraction, or latency-sensitive UX.",
+      "code": "// Model IDs\n'claude-opus-4-7'\n'claude-sonnet-4-6'\n'claude-haiku-4-5-20251001'",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/models"
+    },
+    {
+      "id": "api-02",
+      "topic": "api",
+      "title": "Prompt caching = 90% off",
+      "hook": "Mark stable prompt prefixes as cacheable and pay ~10% for cache hits. Massive savings on long system prompts.",
+      "caption": "Two TTLs: 5 minutes (default, cheap to write) and 1 hour (10x write cost, useful for long sessions). Place cache_control breakpoints at the END of stable content — system prompt, tool definitions, big context docs. Anything after the breakpoint is dynamic. Order matters: cache from least to most volatile.",
+      "code": "{\n  type: 'text',\n  text: longSystemPrompt,\n  cache_control: { type: 'ephemeral' }\n}",
+      "source": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
+    },
+    {
+      "id": "api-03",
+      "topic": "api",
+      "title": "The tool-use loop",
+      "hook": "Model returns tool_use blocks → you execute → send tool_result back → model continues. Loop until stop_reason='end_turn'.",
+      "caption": "The SDK doesn't auto-execute tools — that's your job. Parse tool_use, run the function, append a user message with tool_result, call the API again. Always preserve tool_use_id so results match calls. Handle parallel tool_use blocks (the model can emit several at once) by executing concurrently.",
+      "source": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use"
+    },
+    {
+      "id": "api-04",
+      "topic": "api",
+      "title": "Extended thinking",
+      "hook": "Give Claude a token budget to 'think' before responding. Better answers on hard reasoning at the cost of latency.",
+      "caption": "Pass `thinking: { type: 'enabled', budget_tokens: 10000 }` and Claude emits a thinking block before its answer. Useful for math, multi-step planning, code review. Don't use it for chitchat or simple lookups — it's pure overhead. Thinking tokens are billed; budget accordingly.",
+      "code": "{\n  model: 'claude-opus-4-7',\n  thinking: { type: 'enabled', budget_tokens: 10000 },\n  messages: [...]\n}",
+      "source": "https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking"
+    },
+    {
+      "id": "api-05",
+      "topic": "api",
+      "title": "Batch API: 50% off, async",
+      "hook": "Submit up to 100k requests, get results within 24h, pay half the on-demand price.",
+      "caption": "Perfect for offline workloads: backfilling embeddings, evaluating prompts on a benchmark, classifying a corpus. Not for anything user-facing — there's no SLA on completion time, just a 24h ceiling. Submit JSONL, poll for status, download results. The savings compound fast at scale.",
+      "source": "https://docs.anthropic.com/en/api/creating-message-batches"
+    },
+    {
+      "id": "api-06",
+      "topic": "api",
+      "title": "Stream for snappy UX",
+      "hook": "Set `stream: true` and you get tokens as they're generated — first byte in ~200ms instead of waiting seconds for the full response.",
+      "caption": "Critical for chat UIs and any human-in-the-loop flow. SSE events arrive as message_start, content_block_delta, content_block_stop, message_stop. Render deltas as they come; show a cursor while streaming. Tool use streams too — you get partial JSON for tool_use input that you must accumulate before parsing.",
+      "code": "const stream = await client.messages.stream({\n  model: 'claude-sonnet-4-6',\n  messages: [...],\n  max_tokens: 1024\n});\nfor await (const event of stream) { ... }",
+      "source": "https://docs.anthropic.com/en/api/messages-streaming"
+    }
+  ]
+}
